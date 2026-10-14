@@ -12,24 +12,24 @@ import MeetingRoom from './pages/MeetingRoom'
 function App() {
   return (
     <>
-    <Toaster/>
-    <Routes>
-      {/* {Private Routes} */}
-      <Route path='/login'  element={<Login mode="login" />}/>
-      <Route path="/register" element={<Login mode="register"/>}/>
-      
-      <Route element={<ProtectedRoute/>}>
-      <Route element={<ProtectedLayout/>}>
-      <Route path='/dashboard' element={<Dashboard/>}/>
-      <Route path='/pricing' element={<Pricing/>}/>
-      <Route path='/Session' element={<Session/>}/>
-      
+      <Toaster />
+      <Routes>
+        {/* Public Routes */}
+        <Route path="/login/*" element={<Login mode="login" />} />
+        <Route path="/register/*" element={<Login mode="register" />} />
 
-      </Route>
-      <Route path='meeting/:id' element={<MeetingRoom/>}/>
-      </Route>
-      <Route path='*' element={<Navigate  to="/dashboard" replace />}/>
-    </Routes>
+        {/* Private Routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route element={<ProtectedLayout />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/pricing" element={<Pricing />} />
+            <Route path="/session" element={<Session />} />
+          </Route>
+          <Route path="/meeting/:id" element={<MeetingRoom />} />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      </Routes>
     </>
   )
 }

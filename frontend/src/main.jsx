@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 import { BrowserRouter } from 'react-router-dom'
-import { ClerkProvider } from '@clerk/react'
+import { ClerkProvider } from '@clerk/clerk-react'
 
 if (
   !import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ||
@@ -16,9 +16,15 @@ if (
 }
 
 createRoot(document.getElementById('root')).render(
-  <ClerkProvider publishableKey={import.meta.env.VITE_CLERK_PUBLISHABLE_KEY} afterSignInUrl={import.meta.env.VITE_AFTER_SIGN_IN_URL} afterSignOutUrl={import.meta.env.VITE_AFTER_SIGN_OUT_URL}>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
-  </ClerkProvider>,
-)   
+  <StrictMode>
+    <ClerkProvider
+      publishableKey={import.meta.env.VITE_CLERK_PUBLISHABLE_KEY}
+      afterSignInUrl={import.meta.env.VITE_AFTER_SIGN_IN_URL}
+      afterSignOutUrl={import.meta.env.VITE_AFTER_SIGN_OUT_URL}
+    >
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </ClerkProvider>
+  </StrictMode>
+)
