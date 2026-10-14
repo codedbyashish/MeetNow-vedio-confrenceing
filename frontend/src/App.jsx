@@ -1,5 +1,13 @@
 import React from 'react'
-import { ToastBar } from 'react-hot-toast'
+import { Toaster } from 'react-hot-toast'
+import { Routes, Route, Navigate } from 'react-router-dom'
+import ProtectedRoute from './components/ProtectedRoute'
+import ProtectedLayout from './components/ProtectedLayout'
+import Dashboard from './pages/Dashboard'
+import Login from './pages/Login'
+import Pricing from './pages/Pricing'
+import Session from './pages/Session'
+import MeetingRoom from './pages/MeetingRoom'
 
 function App() {
   return (
@@ -8,8 +16,19 @@ function App() {
     <Routes>
       {/* {Private Routes} */}
       <Route path='/login'  element={<Login mode="login" />}/>
-      <Route path="/register" element={<Register mode="register"/>}/>
+      <Route path="/register" element={<Login mode="register"/>}/>
       
+      <Route element={<ProtectedRoute/>}>
+      <Route element={<ProtectedLayout/>}>
+      <Route path='/' element={<Dashboard/>}/>
+      <Route path='/pricing' element={<Pricing/>}/>
+      <Route path='/Session' element={<Session/>}/>
+      
+
+      </Route>
+      <Route path='meeting/:id' element={<MeetingRoom/>}/>
+      </Route>
+      <Route path='*' element={<Navigate  to="/dashboard" replace />}/>
     </Routes>
     </>
   )
