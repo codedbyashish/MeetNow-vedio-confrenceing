@@ -20,7 +20,7 @@ function App() {
       
       <Route element={<ProtectedRoute/>}>
       <Route element={<ProtectedLayout/>}>
-      <Route path='/' element={<Dashboard/>}/>
+      <Route path='/dashboard' element={<Dashboard/>}/>
       <Route path='/pricing' element={<Pricing/>}/>
       <Route path='/Session' element={<Session/>}/>
       
