@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Keyboard, PlusIcon, ShieldIcon, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { dummyStats, dummyUser } from "../assets/asset";
+import {toast} from "react-hot-toast"
 
 function Dashboard() {
   const user = dummyUser;
@@ -20,9 +21,33 @@ function Dashboard() {
     return () => clearInterval(timer);
   }, []);
 
-  const handleCreateMeeting = () => {};
+  const handleCreateMeeting = () => {
+  setIsCreating(true);
+
+  const chars =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+
+  const seg = () =>
+    Array.from({ length: 3 }, () =>
+      chars.charAt(Math.floor(Math.random() * chars.length))
+    ).join("");
+
+  const newMeetingId = `${seg()}-${seg()}-${seg()}`;
+
+  setTimeout(() => {
+    setIsCreating(false);
+    toast.success("Meeting created successfully!");
+    navigate(`/meeting/${newMeetingId}`);
+  }, 4000);
+};
   const handleJoinMeeting = (e) => {
     e.preventDefault();
+    const cleanId=joinId.trim();
+    if(!cleanId){
+      toast.error("Please Enter the valid Meeting ID")
+      return;
+    }
+   navigate(`/meeting/${cleanId}`)
   };
 
   return (
@@ -92,21 +117,21 @@ function Dashboard() {
           </div>
         </div>
 
-        {/* right cols */}
+        
         {/* right cols */}
         <div className="lg:col-span-5">
-          <div className="relative flex aspect-[2/1] w-full items-center justify-center overflow-hidden rounded-3xl border border-white/60 bg-gradient-to-br from-white/80 via-sky-100/60 to-blue-200/70 shadow-[0_10px_40px_rgba(59,130,246,0.18)] backdrop-blur-xl">
+          <div className="relative flex w-full flex-col overflow-hidden rounded-3xl border border-white/60 bg-gradient-to-br from-white/80 via-sky-100/60 to-blue-300/70 p-6 shadow-[0_10px_40px_rgba(59,130,246,0.18)] backdrop-blur-xl">
             {/* soft glow */}
             <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-blue-300/30 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-12 -left-10 h-40 w-40 rounded-full bg-sky-200/40 blur-3xl" />
 
-            {/* greeting */}
-            <p className="absolute left-6 top-5 z-10 text-sm font-medium text-slate-700">
+          
+            <p className="z-10 text-sm font-medium text-slate-800">
               Hi, {userName}
             </p>
 
-            {/* time */}
-            <div className="z-10 flex flex-col items-center">
+          
+            <div className="z-10 flex flex-col items-center py-6">
               <h2 className="text-5xl font-light tracking-wide text-slate-900 md:text-6xl">
                 {currentTime.toLocaleTimeString("en-US", {
                   hour: "2-digit",
@@ -114,13 +139,41 @@ function Dashboard() {
                   hour12: true,
                 })}
               </h2>
-              <p className="mt-2 text-xs font-medium uppercase tracking-widest text-slate-500">
+              <p className="mt-3 text-sm font-medium text-blue-600">
                 {currentTime.toLocaleDateString("en-US", {
                   weekday: "long",
-                  day: "numeric",
                   month: "short",
+                  day: "numeric",
+                  year: "numeric",
                 })}
               </p>
+            </div>
+
+            
+            <div className="z-10 flex items-center gap-3 text-xs">
+              <p className="text-slate-600">
+                Logged in as:{" "}
+                <span className="font-medium text-slate-900">{userEmail}</span>
+              </p>
+
+              {stats?.plan === "premium" ? (
+                <span className="rounded-full bg-blue-600 px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">
+                  Premium
+                </span>
+              ) : (
+                <span className="rounded-full bg-slate-200 px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-slate-700">
+                  {stats?.plan || "free"}
+                </span>
+              )}
+            </div>
+
+            <div className="z-10 mt-4 flex items-center justify-between rounded-2xl bg-white/50 px-4 py-3 text-xs backdrop-blur">
+              <span className="text-slate-600">Monthly Meetings</span>
+              <span className="font-mono text-slate-800">
+                {stats?.monthlyLimit
+                  ? `${stats?.monthlyCount || 0}/${stats.monthlyLimit} used`
+                  : `${stats?.monthlyCount || 0} Created (Unlimited)`}
+              </span>
             </div>
           </div>
         </div>
