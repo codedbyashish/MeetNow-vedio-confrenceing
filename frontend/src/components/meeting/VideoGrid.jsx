@@ -1,17 +1,17 @@
 import React from "react";
+import VedioTile from "./VideoTile";
 
 const VeidoGrid = ({
   videoStream,
-  remoteUsers,
+  remoteUsers = [],
+  localUser,
   audioEnabled,
   videoEnabled,
-  toggleVideo,
-  toggleAudio,
-  endMeeting,
 }) => {
   const totalParticipants = 1 + remoteUsers.length;
+
   const gridClass = () => {
-    const base = "grid w-full mx-auto gap-4";
+    const base = "grid w-full mx-auto gap-4 sm:gap-5";
 
     if (totalParticipants === 1) return `${base} grid-cols-1 max-w-4xl`;
     if (totalParticipants === 2)
@@ -25,16 +25,33 @@ const VeidoGrid = ({
 
     return `${base} grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 max-w-7xl`;
   };
-  // detrmine grid coloum dynamicallly
-   return (
-  <div className="min-h-screen w-full bg-slate-950 px-4 py-6 sm:px-6 lg:px-8">
-    <div
-      className={`${gridClass()} items-stretch justify-center gap-4 sm:gap-5 lg:gap-6`}
-    >
-      {/* local user tile */}
+
+  return (
+    <div className="flex h-full w-full flex-1 items-center justify-center overflow-y-auto bg-slate-50 px-4 py-6 sm:px-8">
+      <div className={gridClass()}>
+        {/* local user tile */}
+        <VedioTile
+          stream={videoStream}
+          name={localUser?.name || "You"}
+          isLocal={true}
+          audioEnabled={audioEnabled}
+          videoEnabled={videoEnabled}
+        />
+
+        {/* remote user tiles */}
+        {remoteUsers.map((remote) => (
+          <VedioTile
+            key={remote.socketId ?? remote.id}
+            stream={remote.stream}
+            name={remote.userName ?? remote.name}
+            isLocal={false}
+            audioEnabled={remote.audioEnabled ?? true}
+            videoEnabled={remote.videoEnabled ?? true}
+          />
+        ))}
+      </div>
     </div>
-  </div>
-);
+  );
 };
 
 export default VeidoGrid;
