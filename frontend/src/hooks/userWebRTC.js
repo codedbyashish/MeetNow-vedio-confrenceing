@@ -1,8 +1,8 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { dummyRemoteParticipants } from "../assets/asset";
 import toast from "react-hot-toast";
 
-const userWebRTC = (_roomId, user, onMeetingEnded = true) => {
+const useWebRTC = (_roomId, user, onMeetingEnded = null) => {
   const [videoStream, setVideoStream] = useState(null);
   const [remoteUsers, setRemoteUsers] = useState(dummyRemoteParticipants);
   const [audioEnabled, setAudioEnabled] = useState(true);
@@ -33,39 +33,52 @@ const userWebRTC = (_roomId, user, onMeetingEnded = true) => {
     initLocalStream();
 
     return () => {
-      if (localStreamRef.current) {
-        localStreamRef.current.getTracks().forEach((track) => track.stop());
-      }
+      localStreamRef.current?.getTracks().forEach((track) => track.stop());
     };
   }, [initLocalStream]);
+
   // Toggle local mic
-  const toogleMic = () => {
+  const toggleAudio = useCallback(() => {
     const newState = !audioEnabled;
     setAudioEnabled(newState);
-    if (localStreamRef.current) {
-        const audioTrack=localStreamRef.current.getAudioTracks()[0];
-        if(audioTrack) audioTrack.enabled=newState;
 
-    }
-    toast(newState ?"Camera  turned on":"Camera off ",{
-        icon:newState?"📹":"📹🔴̸",
-    })
+    const audioTrack = localStreamRef.current?.getAudioTracks()[0];
+    if (audioTrack) audioTrack.enabled = newState;
 
-    // camera button toggle 
-     const toogleVeido = () => {
+    toast(newState ? "Microphone turned on" : "Microphone muted", {
+      icon: newState ? "🎙️" : "🔇",
+    });
+  }, [audioEnabled]);
+
+  // Toggle local camera
+  const toggleVideo = useCallback(() => {
     const newState = !videoEnabled;
     setVideoEnabled(newState);
-    if (localStreamRef.current) {
-        const videoTrack=localStreamRef.current.getVedioTracks()[0];
-        if(videoTrack) videoTrack.enabled=newState;
 
+    const videoTrack = localStreamRef.current?.getVideoTracks()[0];
+    if (videoTrack) videoTrack.enabled = newState;
+
+    toast(newState ? "Camera turned on" : "Camera off", {
+      icon: newState ? "📹" : "🚫",
+    });
+  }, [videoEnabled]);
+
+  // End meeting for everyone
+  const endMeeting = useCallback(() => {
+    if (typeof onMeetingEnded === "function") {
+      onMeetingEnded("Meeting Ended");
     }
-    toast(newState ?"Microphone turned on":"Microphone muted ",{
-        icon:newState?"🎙️":"🔇",
-    })
+  }, [onMeetingEnded]);
 
+  return {
+    videoStream,
+    remoteUsers,
+    audioEnabled,
+    videoEnabled,
+    toggleVideo,
+    toggleAudio,
+    endMeeting,
   };
-  return <div></div>;
 };
 
-export default userWebRTC;
+export default useWebRTC;
