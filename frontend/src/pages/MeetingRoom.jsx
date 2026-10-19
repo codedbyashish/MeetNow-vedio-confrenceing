@@ -3,6 +3,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import { dummyMeetingDetails, dummyUser } from "../assets/asset";
 import VeidoGrid from "../components/meeting/VideoGrid";
 import useWebRTC from "../hooks/userWebRTC";
+import ChatPannel from "../components/meeting/ChatPannel";
+import { useChat } from "../hooks/useChat";
 
 function MeetingRoom() {
   const { meetingId } = useParams();
@@ -24,6 +26,12 @@ function MeetingRoom() {
     toggleAudio,
     endMeeting,
   } = useWebRTC(meetingId, userdata, handleMeetingEnded);
+  // chat drawer 
+  const {message,
+    sendMessage,
+    unreadCount,
+    isChatOpen,
+    toggleChat}=useChat(meetingId,userdata)
   const isHost = true;
 
   const handleLeave = () => {};
@@ -62,7 +70,13 @@ function MeetingRoom() {
           endMeeting={endMeeting}
         />
         {/* in meeting chat drawer */}
-        
+        <ChatPannel 
+        isOpen={isChatOpen}
+        onClose={toggleChat}
+        messages={message}
+        onSendMessage={sendMessage}
+        currentUser={userdata}
+        />
 
         {/* particpatent drawer */}
 
