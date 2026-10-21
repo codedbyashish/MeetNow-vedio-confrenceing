@@ -31,6 +31,7 @@ const ChatPannel = ({ isOpen, onClose, messages = [], onSendMessage, currentUser
   if (!isOpen) return null;
 
   return (
+    
     <aside className="fixed right-0 top-0 z-50 flex h-full w-full flex-col border-l border-gray-200 bg-white text-gray-900 shadow-xl sm:w-80 md:w-96">
       {/* header */}
       <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
