@@ -5,6 +5,7 @@ import VeidoGrid from "../components/meeting/VideoGrid";
 import useWebRTC from "../hooks/userWebRTC";
 import ChatPannel from "../components/meeting/ChatPannel";
 import { useChat } from "../hooks/useChat";
+import ParticipantList from "../components/meeting/ParticipantList";
 
 function MeetingRoom() {
   const { meetingId } = useParams();
@@ -79,6 +80,14 @@ function MeetingRoom() {
         />
 
         {/* particpatent drawer */}
+        <ParticipantList
+        isOpen={isParticipantsOpen}
+        onClose={()=>setIsParticipantsOpen(open(false))}
+        localUser={userdata}
+        localAudio={audioEnabled}
+        localVideo={videoEnabled}
+        remoteUsers={remoteUsers}
+        meetingHostId={dummyUser.id}/>
 
         {/* bottom floating control bar  */}
       </div>
