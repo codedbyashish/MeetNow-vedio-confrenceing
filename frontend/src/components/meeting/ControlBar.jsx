@@ -26,14 +26,14 @@ const ControlBar = ({
     setTimeout(() => setCopied(false), 2000);
   };
   return (
-    <footer className="fixed bottom-0 left-0 z-40 flex h-16 w-full items-center justify-center border-t border-gray-200 bg-white px-4 shadow-[0_-2px_10px_rgba(0,0,0,0.04)] sm:justify-between">
+    <footer className="fixed bottom-0 left-0 z-40 flex h-16 w-full items-center justify-center border-t border-gray-200 bg-white/95 px-4 shadow-[0_-2px_12px_rgba(0,0,0,0.05)] backdrop-blur sm:justify-between sm:px-6">
       {/* left info/ copy link  */}
       <div className="hidden items-center gap-3 sm:flex">
         <span className="flex items-center gap-3 font-mono text-xs font-medium tracking-wider text-slate-600">
           Id:{roomId}
           <button
             onClick={copyMeetingId}
-            className="flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 font-sans text-xs font-medium tracking-normal text-gray-700 transition-colors hover:bg-gray-100"
+            className="flex cursor-pointer items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 font-sans text-xs font-medium tracking-normal text-gray-700 transition-all hover:border-gray-300 hover:bg-gray-100 active:scale-95"
           >
             {copied ? (
               <CheckIcon className="h-4 w-4 text-green-600" />
@@ -45,14 +45,14 @@ const ControlBar = ({
         </span>
       </div>
       {/* centre for controls  */}
-      <div className="flex items-center gap-3 sm:absolute sm:left-1/2 sm:-translate-x-1/2">
+      <div className="flex items-center gap-2 sm:absolute sm:left-1/2 sm:-translate-x-1/2 sm:gap-3">
         {/* Audio toggle */}
         <button
           onClick={onToggleAudio}
-          className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/40 ${
+          className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 active:scale-95 ${
             audiEnabled
               ? "bg-gray-100 text-gray-700 hover:bg-gray-200"
-              : "bg-rose-50 text-rose-500 hover:bg-rose-100"
+              : "bg-rose-50 text-rose-500 ring-1 ring-rose-200 hover:bg-rose-100"
           }`}
           title={audiEnabled ? "Mute Microphone" : "UnMute Microphone"}
         >
@@ -62,10 +62,10 @@ const ControlBar = ({
         {/* video toggle */}
         <button
           onClick={onToggleVideo}
-          className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/40 ${
+          className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 active:scale-95 ${
             videoEnabled
               ? "bg-gray-100 text-gray-700 hover:bg-gray-200"
-              : "bg-rose-50 text-rose-500 hover:bg-rose-100"
+              : "bg-rose-50 text-rose-500 ring-1 ring-rose-200 hover:bg-rose-100"
           }`}
           title={videoEnabled ? "Turn off Camera" : "Turn on Camera"}
         >
@@ -75,16 +75,16 @@ const ControlBar = ({
         {/* chat toggle */}
         <button
           onClick={onToggleChat}
-          className={`relative flex h-11 w-11 items-center justify-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/40 ${
+          className={`relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 active:scale-95 ${
             isChatOpen
-              ? "bg-blue-100 text-blue-600 hover:bg-blue-200"
+              ? "bg-blue-100 text-blue-600 ring-1 ring-blue-200 hover:bg-blue-200"
               : "bg-gray-100 text-gray-700 hover:bg-gray-200"
           }`}
           title="Toggle In-Meeting Chat"
         >
           <MessageSquare className="h-5 w-5" />
           {unreadCount > 0 && !isChatOpen && (
-            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[11px] font-semibold text-white">
+            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[11px] font-semibold text-white ring-2 ring-white">
               {unreadCount}
             </span>
           )}
@@ -93,15 +93,15 @@ const ControlBar = ({
         {/* participant toggle */}
         <button
           onClick={onToggleParticipants}
-          className={`relative flex h-11 w-11 items-center justify-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/40 ${
+          className={`relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 active:scale-95 ${
             isParticipantsOpen
-              ? "bg-blue-100 text-blue-600 hover:bg-blue-200"
+              ? "bg-blue-100 text-blue-600 ring-1 ring-blue-200 hover:bg-blue-200"
               : "bg-gray-100 text-gray-700 hover:bg-gray-200"
           }`}
           title="Toggle Participants List"
         >
           <UserIcon className="h-5 w-5" />
-          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-600 px-1 text-[11px] font-semibold text-white">
+          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-600 px-1 text-[11px] font-semibold text-white ring-2 ring-white">
             {participantCount}
           </span>
         </button>
@@ -111,7 +111,7 @@ const ControlBar = ({
           <button
             onClick={onEndMeeting}
             title="End Meeting"
-            className="flex h-11 items-center gap-2 rounded-full bg-rose-500 px-4 text-sm font-medium text-white transition-colors hover:bg-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-500/40"
+            className="flex h-11 cursor-pointer items-center gap-2 rounded-full bg-rose-500 px-4 text-sm font-semibold text-white shadow-sm shadow-rose-500/30 transition-all hover:bg-rose-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/50 active:scale-95"
           >
             <PhoneOffIcon className="h-5 w-5" />
             <span className="hidden sm:inline">End Meeting</span>
@@ -120,14 +120,18 @@ const ControlBar = ({
           <button
             onClick={onLeave}
             title="Leave Meeting"
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-rose-500 text-white transition-colors hover:bg-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-500/40"
+            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-rose-500 text-white shadow-sm shadow-rose-500/30 transition-all hover:bg-rose-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/50 active:scale-95"
           >
             <PhoneOffIcon className="h-5 w-5" />
           </button>
         )}
       </div>
       {/* right placeholder */}
-      
+      <div className="hidden items-center sm:flex">
+        <span className="text-sm font-semibold tracking-tight text-gray-700">
+          MeetingNow-Room
+        </span>
+      </div>
     </footer>
   );
 };

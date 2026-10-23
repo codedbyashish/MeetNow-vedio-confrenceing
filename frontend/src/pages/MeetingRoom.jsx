@@ -6,6 +6,7 @@ import useWebRTC from "../hooks/userWebRTC";
 import ChatPannel from "../components/meeting/ChatPannel";
 import { useChat } from "../hooks/useChat";
 import ParticipantList from "../components/meeting/ParticipantList";
+import ControlBar from "../components/meeting/ControlBar";
 
 function MeetingRoom() {
   const { meetingId } = useParams();
@@ -89,9 +90,24 @@ function MeetingRoom() {
         remoteUsers={remoteUsers}
         meetingHostId={dummyUser.id}/>
 
-        {/* bottom floating control bar  from  this we controlling the both chat pannel particpants  */}
-         
+        
       </div>
+      {/* bottom floating control bar  from  this we controlling the both chat pannel particpants  */}
+         <ControlBar
+         roomId={meetingId||dummyMeetingDetails.meetingId}
+         audiEnabled={audioEnabled}
+         videoEnabled={videoEnabled}
+         onToggleAudio={toggleAudio}
+         onToggleVideo={toggleVideo}
+         onToggleChat={toggleChat}
+         onToggleParticipants={()=>setInterval((prev)=>!prev)}
+         isChatOpen={isChatOpen}
+         isParticipantsOpen={isParticipantsOpen}
+         unreadCount={unreadCount}
+         participantCount={1+remoteUsers.length}
+         isHost={isHost}
+         onLeave={handleLeave}
+         onEndMeeting={HandleMeeting}/>
     </div>
   );
 }
