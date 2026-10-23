@@ -89,7 +89,8 @@ function MeetingRoom() {
         remoteUsers={remoteUsers}
         meetingHostId={dummyUser.id}/>
 
-        {/* bottom floating control bar  */}
+        {/* bottom floating control bar  from  this we controlling the both chat pannel particpants  */}
+         
       </div>
     </div>
   );
