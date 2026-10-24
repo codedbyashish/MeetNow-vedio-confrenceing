@@ -7,6 +7,7 @@ import ChatPannel from "../components/meeting/ChatPannel";
 import { useChat } from "../hooks/useChat";
 import ParticipantList from "../components/meeting/ParticipantList";
 import ControlBar from "../components/meeting/ControlBar";
+import toast from "react-hot-toast";
 
 function MeetingRoom() {
   const { meetingId } = useParams();
@@ -36,8 +37,15 @@ function MeetingRoom() {
     toggleChat}=useChat(meetingId,userdata)
   const isHost = true;
 
-  const handleLeave = () => {};
-  const HandleMeeting = () => {};
+  const handleLeave = () => {
+    toast.success("You Left the  Meeting ")
+    naviagte("/dashboard")
+  };
+  const HandleMeeting = () => {
+    endMeeting();
+    toast.success("Meeting ended by All Participants")
+    naviagte("/")
+  };
 
   return (
     <div className="relative flex h-screen w-screen flex-col overflow-hidden bg-slate-100 font-sans text-slate-800">
@@ -100,7 +108,7 @@ function MeetingRoom() {
          onToggleAudio={toggleAudio}
          onToggleVideo={toggleVideo}
          onToggleChat={toggleChat}
-         onToggleParticipants={()=>setInterval((prev)=>!prev)}
+         onToggleParticipants={() => setIsParticipantsOpen((prev) => !prev)}
          isChatOpen={isChatOpen}
          isParticipantsOpen={isParticipantsOpen}
          unreadCount={unreadCount}

@@ -2,73 +2,118 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { dummyRemoteParticipants } from "../assets/asset";
 import toast from "react-hot-toast";
 
-const useWebRTC = (_roomId, user, onMeetingEnded = null) => {
+const useWebRTC = (_roomId, _user, onMeetingEnded = null) => {
   const [videoStream, setVideoStream] = useState(null);
-  const [remoteUsers, setRemoteUsers] = useState(dummyRemoteParticipants);
+  const [remoteUsers] = useState(dummyRemoteParticipants);
   const [audioEnabled, setAudioEnabled] = useState(true);
   const [videoEnabled, setVideoEnabled] = useState(true);
 
   const localStreamRef = useRef(null);
 
-  const initLocalStream = useCallback(async () => {
-    try {
-      if (navigator?.mediaDevices?.getUserMedia) {
+  const stopLocalStream = useCallback(() => {
+    localStreamRef.current?.getTracks().forEach((t) => t.stop());
+    localStreamRef.current = null;
+    setVideoStream(null);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    (async () => {
+      if (!navigator?.mediaDevices?.getUserMedia) {
+        console.warn("getUserMedia unavailable (needs HTTPS or localhost)");
+        return;
+      }
+      try {
         const stream = await navigator.mediaDevices.getUserMedia({
           video: true,
           audio: true,
         });
 
+        if (cancelled) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+
         localStreamRef.current = stream;
         setVideoStream(stream);
-        return stream;
+      } catch (error) {
+        console.error("getUserMedia failed:", error);
+        if (error.name === "NotAllowedError") {
+          toast.error("Camera/microphone permission denied");
+        } else if (error.name === "NotFoundError") {
+          toast.error("No camera or microphone found");
+        }
       }
-    } catch (_error) {
-      console.log("Mock WebRTC: running in camera preview fallback mode");
-    }
-
-    return null;
-  }, []);
-
-  useEffect(() => {
-    initLocalStream();
+    })();
 
     return () => {
-      localStreamRef.current?.getTracks().forEach((track) => track.stop());
+      cancelled = true;
+      localStreamRef.current?.getTracks().forEach((t) => t.stop());
+      localStreamRef.current = null;
     };
-  }, [initLocalStream]);
+  }, []);
 
-  // Toggle local mic
-  const toggleAudio = useCallback(() => {
-    const newState = !audioEnabled;
-    setAudioEnabled(newState);
+  const toggleVideo = useCallback(async () => {
+    const stream = localStreamRef.current;
+    if (!stream) return toast.error("No camera available");
 
-    const audioTrack = localStreamRef.current?.getAudioTracks()[0];
-    if (audioTrack) audioTrack.enabled = newState;
+    const track = stream.getVideoTracks()[0];
 
-    toast(newState ? "Microphone turned on" : "Microphone muted", {
-      icon: newState ? "🎙️" : "🔇",
-    });
-  }, [audioEnabled]);
-
-  // Toggle local camera
-  const toggleVideo = useCallback(() => {
-    const newState = !videoEnabled;
-    setVideoEnabled(newState);
-
-    const videoTrack = localStreamRef.current?.getVideoTracks()[0];
-    if (videoTrack) videoTrack.enabled = newState;
-
-    toast(newState ? "Camera turned on" : "Camera off", {
-      icon: newState ? "📹" : "🚫",
-    });
-  }, [videoEnabled]);
-
-  // End meeting for everyone
-  const endMeeting = useCallback(() => {
-    if (typeof onMeetingEnded === "function") {
-      onMeetingEnded("Meeting Ended");
+    if (track) {
+      track.stop();
+      stream.removeTrack(track);
+      setVideoEnabled(false);
+      setVideoStream(new MediaStream(stream.getTracks()));
+      toast("Camera off", { icon: "🚫" });
+    } else {
+      try {
+        const cam = await navigator.mediaDevices.getUserMedia({ video: true });
+        stream.addTrack(cam.getVideoTracks()[0]);
+        setVideoEnabled(true);
+        setVideoStream(new MediaStream(stream.getTracks()));
+        toast("Camera turned on", { icon: "📹" });
+      } catch (error) {
+        console.error(error);
+        toast.error("Could not access camera");
+      }
     }
-  }, [onMeetingEnded]);
+  }, []);
+
+  const toggleAudio = useCallback(async () => {
+    const stream = localStreamRef.current;
+    if (!stream) return toast.error("No microphone available");
+
+    const track = stream.getAudioTracks()[0];
+
+    if (track) {
+      track.stop();
+      stream.removeTrack(track);
+      setAudioEnabled(false);
+      setVideoStream(new MediaStream(stream.getTracks()));
+      toast("Microphone muted", { icon: "🔇" });
+    } else {
+      try {
+        const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.addTrack(mic.getAudioTracks()[0]);
+        setAudioEnabled(true);
+        setVideoStream(new MediaStream(stream.getTracks()));
+        toast("Microphone turned on", { icon: "🎙️" });
+      } catch (error) {
+        console.error(error);
+        toast.error("Could not access microphone");
+      }
+    }
+  }, []);
+
+  const leaveMeeting = useCallback(() => {
+    stopLocalStream();
+  }, [stopLocalStream]);
+
+  const endMeeting = useCallback(() => {
+    stopLocalStream();
+    if (typeof onMeetingEnded === "function") onMeetingEnded("Meeting Ended");
+  }, [onMeetingEnded, stopLocalStream]);
 
   return {
     videoStream,
@@ -77,6 +122,7 @@ const useWebRTC = (_roomId, user, onMeetingEnded = null) => {
     videoEnabled,
     toggleVideo,
     toggleAudio,
+    leaveMeeting,
     endMeeting,
   };
 };
