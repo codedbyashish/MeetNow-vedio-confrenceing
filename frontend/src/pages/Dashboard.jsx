@@ -3,9 +3,10 @@ import { Keyboard, PlusIcon, ShieldIcon, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { dummyStats, dummyUser } from "../assets/asset";
 import {toast} from "react-hot-toast"
+import { useUser } from "@clerk/clerk-react";
 
 function Dashboard() {
-  const user = dummyUser;
+  const {user} = useUser();
   const userName = user.fullName;
   const userEmail = user.primaryEmailAddress.emailAddress;
   const navigate = useNavigate();
