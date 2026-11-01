@@ -1,11 +1,12 @@
 import { XIcon } from "lucide-react";
-import React from "react";
+import React, { useState } from "react";
 
 const SessionDeatilModal = ({ session, onClose }) => {
   if (!session) return null;
 
   const isEnded = session.status === "ended";
   const created = session.createdAt ?? session.startedAt;
+  const [activetab, setActivetab] = useState("chat");
 
   return (
     <div
@@ -56,8 +57,40 @@ const SessionDeatilModal = ({ session, onClose }) => {
           </div>
 
           {/* tab title */}
+          <div>
+            <button
+              type="button"
+              onClick={() => setActivetab("chat")}
+              className={`border-b-2 px-4 py-3 text-sm font-medium transition ${
+                activetab === "chat"
+                  ? "border-blue-600 text-blue-600"
+                  : "border-transparent text-slate-500 hover:text-slate-800"
+              }`}
+            >
+              Chat Transcript ({session.messages?.length || 0})
+            </button>
+
+             <button
+              type="button"
+              onClick={() => setActivetab("participants")}
+              className={`border-b-2 px-4 py-3 text-sm font-medium transition ${
+                activetab === "participants"
+                  ? "border-blue-600 text-blue-600"
+                  : "border-transparent text-slate-500 hover:text-slate-800"
+              }`}
+            >
+              Participants Log ({session.participants?.length || 0})
+            </button>
+          </div>
 
           {/* tab content */}
+          <div className="flex-1 p-6 overflow-y-auto min-h-75">
+            {activetab==='chat'?(<p>
+                Chat list 
+            </p>):(<p>
+                Particpants list
+            </p>)}
+          </div>
         </header>
       </div>
     </div>
