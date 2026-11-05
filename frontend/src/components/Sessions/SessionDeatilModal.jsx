@@ -1,12 +1,23 @@
 import { XIcon } from "lucide-react";
 import React, { useState } from "react";
+import SessionParticipantsTab from "../Sessions/SessionParticipant";
 
-const SessionDeatilModal = ({ session, onClose }) => {
+const SessionDetailModal = ({ session, onClose }) => {
+  const [activeTab, setActiveTab] = useState("chat"); // hooks first
+
   if (!session) return null;
 
   const isEnded = session.status === "ended";
   const created = session.createdAt ?? session.startedAt;
-  const [activetab, setActivetab] = useState("chat");
+  const messages = session.messages ?? [];
+  const participants = session.participants ?? [];
+
+  const tabClass = (tab) =>
+    `border-b-2 px-4 py-3 text-sm font-medium transition ${
+      activeTab === tab
+        ? "border-blue-600 text-blue-600"
+        : "border-transparent text-slate-500 hover:text-slate-800"
+    }`;
 
   return (
     <div
@@ -19,7 +30,7 @@ const SessionDeatilModal = ({ session, onClose }) => {
       >
         <header className="px-6 pt-6">
           {/* modal header */}
-          <div className="flex items-start justify-between gap-4 border-b border-slate-200/70 pb-5">
+          <div className="flex items-start justify-between gap-4 pb-4">
             <div className="min-w-0 space-y-3">
               <div className="flex items-center gap-3">
                 <span className="truncate rounded-md bg-slate-100 px-2 py-1 font-mono text-[11px] text-slate-500">
@@ -41,7 +52,7 @@ const SessionDeatilModal = ({ session, onClose }) => {
               </h2>
 
               <p className="text-xs text-slate-400">
-                Host: {session.host?.name || "Host"}. Created{" "}
+                Host: {session.host?.name || "Host"} · Created{" "}
                 {created ? new Date(created).toLocaleDateString() : "—"}
               </p>
             </div>
@@ -56,45 +67,49 @@ const SessionDeatilModal = ({ session, onClose }) => {
             </button>
           </div>
 
-          {/* tab title */}
-          <div>
-            <button
-              type="button"
-              onClick={() => setActivetab("chat")}
-              className={`border-b-2 px-4 py-3 text-sm font-medium transition ${
-                activetab === "chat"
-                  ? "border-blue-600 text-blue-600"
-                  : "border-transparent text-slate-500 hover:text-slate-800"
-              }`}
-            >
-              Chat Transcript ({session.messages?.length || 0})
+          {/* tab buttons */}
+          <div className="flex gap-2 border-b border-slate-200/70">
+            <button type="button" onClick={() => setActiveTab("chat")} className={tabClass("chat")}>
+              Chat Transcript ({messages.length})
             </button>
-
-             <button
-              type="button"
-              onClick={() => setActivetab("participants")}
-              className={`border-b-2 px-4 py-3 text-sm font-medium transition ${
-                activetab === "participants"
-                  ? "border-blue-600 text-blue-600"
-                  : "border-transparent text-slate-500 hover:text-slate-800"
-              }`}
-            >
-              Participants Log ({session.participants?.length || 0})
+            <button type="button" onClick={() => setActiveTab("participants")} className={tabClass("participants")}>
+              Participants Log ({participants.length})
             </button>
-          </div>
-
-          {/* tab content */}
-          <div className="flex-1 p-6 overflow-y-auto min-h-75">
-            {activetab==='chat'?(<p>
-                Chat list 
-            </p>):(<p>
-                Particpants list
-            </p>)}
           </div>
         </header>
+
+        {/* tab content (outside header, switches on activeTab) */}
+        <div className="max-h-[50vh] overflow-y-auto px-6 py-5">
+          {activeTab === "participants" ? (
+            <SessionParticipantsTab
+              participants={participants}
+              host={session.host}
+            />
+          ) : messages.length === 0 ? (
+            <p className="py-12 text-center text-sm text-slate-400">
+              No chat messages were recorded in this meeting session.
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {messages.map((m, idx) => (
+                <div
+                  key={m.id ?? idx}
+                  className="rounded-xl bg-slate-50 px-4 py-3 ring-1 ring-slate-100"
+                >
+                  <p className="text-xs font-semibold text-slate-700">
+                    {m.senderName ?? m.sender?.name ?? m.name ?? "Unknown"}
+                  </p>
+                  <p className="mt-1 text-sm text-slate-600">
+                    {m.text ?? m.message ?? m.content}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
 };
 
-export default SessionDeatilModal;
+export default SessionDetailModal;
