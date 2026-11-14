@@ -1,5 +1,9 @@
 import { sql } from "../config/db";
-
+const genarateMeetingId=()=>{
+  const chars =""
+  const segment=(len)=>Array.from({length:len},()=> chars[Math.floor(Math.random()*chars.length)]).join("")
+  return `${segment(3)}-${segment(3)}-${segment(3)}`
+}
 // create a new meeting
 export const createMetting = async (req, res) => {
   try {
@@ -26,11 +30,41 @@ export const createMetting = async (req, res) => {
             })
         }
     }
+    let meetingid=genarateMeetingId()
+    //e nsure unique meeting id 
+    let existing = await sql `SELECT id  FROM meeting WHERE meeting_id=${meetingid}`
+    while(existing.length>0){
+      meetingid=genarateMeetingId();
+      existing = await sql `SELECT id  FROM meeting WHERE meeting_id=${meetingid}`
+    }
+     const [meeting]=await sql`
+     INSERT INTO meetings(meeting_id,title,host_id,status)VALUES(${meetingid},${title||"Instant Meeting"},${userId},"active")
+     RETURNING id,meeting_id,title,host_id,status,created_at`
+
+     const hostName=users[0]?.name||"Host ";
+     //INsert host into participants
+     await sql`INSERT INTO meeting_participants(meeting_id,user_id,name)
+     VALUES(${meeting.id},${userId},${hostName})`
+
+     res.status(201).json({
+      meeting:{
+        id:meeting.id,
+        meetingid:meeting.meeting.id,
+        title:meeting.title,
+        status:meeting.status,
+        createdAt:meeting.created_at,
+                                
+      }
+     })
     
-  } catch (error) {}
+  } catch (error) {
+    res.status(500).json({error:error.message})
+  }
 };
 //get meeting id
-export const getMeeting = async (req, res) => {};
+export const getMeeting = async (req, res) => {
+
+};
 //get all the user's sesssion
 export const getUserSession = async (req, res) => {};
 // get meeting sessiom detail by id
