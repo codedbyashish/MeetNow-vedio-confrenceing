@@ -1,4 +1,3 @@
-
 import { sql } from "../config/db";
 
 // Generate a unique meeting ID
@@ -8,7 +7,7 @@ const generateMeetingId = () => {
   const segment = (len) =>
     Array.from(
       { length: len },
-      () => chars[Math.floor(Math.random() * chars.length)]
+      () => chars[Math.floor(Math.random() * chars.length)],
     ).join("");
 
   return `${segment(3)}-${segment(3)}-${segment(3)}`;
@@ -44,10 +43,7 @@ export const createMeeting = async (req, res) => {
         AND created_at >= DATE_TRUNC('month', NOW())
       `;
 
-      const monthlyCount = parseInt(
-        monthlyCountResult[0]?.count || "0",
-        10
-      );
+      const monthlyCount = parseInt(monthlyCountResult[0]?.count || "0", 10);
 
       if (monthlyCount >= 30) {
         return res.status(403).json({
@@ -122,7 +118,6 @@ export const createMeeting = async (req, res) => {
         createdAt: meeting.created_at,
       },
     });
-
   } catch (error) {
     console.error("Create meeting error:", error);
 
@@ -131,7 +126,6 @@ export const createMeeting = async (req, res) => {
     });
   }
 };
-
 
 // Get meeting by ID
 export const getMeeting = async (req, res) => {
@@ -177,7 +171,6 @@ export const getMeeting = async (req, res) => {
         },
       },
     });
-
   } catch (error) {
     console.error("Get meeting error:", error);
 
@@ -186,7 +179,6 @@ export const getMeeting = async (req, res) => {
     });
   }
 };
-
 
 // Get all user's sessions
 export const getUserSession = async (req, res) => {
@@ -217,7 +209,6 @@ export const getUserSession = async (req, res) => {
     // Format meetings with participants and messages
     const formattedMeetings = await Promise.all(
       meetings.map(async (m) => {
-
         // Fetch participants
         const participants = await sql`
           SELECT
@@ -276,13 +267,12 @@ export const getUserSession = async (req, res) => {
             timestamp: msg.timestamp,
           })),
         };
-      })
+      }),
     );
 
     return res.json({
       meetings: formattedMeetings,
     });
-
   } catch (error) {
     console.error("Get user sessions error:", error);
 
@@ -293,6 +283,109 @@ export const getUserSession = async (req, res) => {
 };
 
 // get meeting sessiom detail by id
-export const getUserSessionDeatils = async (req, res) => {};
+
+export const getUserSessionDetails = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // 1. Get meeting details with host information
+    const meetings = await sql`
+      SELECT 
+        m.*,
+        u.id AS host_user_id,
+        u.name AS host_name,
+        u.email AS host_email
+      FROM meetings m
+      JOIN users u ON m.host_id = u.id
+      WHERE m.meeting_id = ${id}
+    `;
+
+    // 2. Check if meeting exists
+    if (meetings.length === 0) {
+      return res.status(404).json({
+        success: false,
+        error: "Session details not found",
+      });
+    }
+
+    const meeting = meetings[0];
+
+    // 3. Get meeting participants
+    const participants = await sql`
+      SELECT 
+        mp.*,
+        u.email
+      FROM meeting_participants mp
+      LEFT JOIN users u ON mp.user_id = u.id
+      WHERE mp.meeting_id = ${meeting.id}
+    `;
+
+    // 4. Get meeting messages
+    const messages = await sql`
+      SELECT 
+        id,
+        sender_id,
+        sender_name,
+        text,
+        timestamp
+      FROM meeting_messages
+      WHERE meeting_id = ${meeting.id}
+      ORDER BY timestamp ASC
+    `;
+
+    // 5. Format meeting response
+    const formattedMeeting = {
+      id: meeting.id,
+      meetingId: meeting.meeting_id,
+      title: meeting.title,
+      status: meeting.status,
+      createdAt: meeting.created_at,
+      endedAt: meeting.ended_at,
+
+      host: {
+        id: meeting.host_user_id,
+        name: meeting.host_name,
+        email: meeting.host_email,
+      },
+
+      participants: participants.map((participant) => ({
+        user: participant.user_id
+          ? {
+              id: participant.user_id,
+              email: participant.email,
+            }
+          : null,
+
+        name: participant.name,
+        joinedAt: participant.joined_at,
+        leftAt: participant.left_at,
+      })),
+
+      messages: messages.map((message) => ({
+        id: message.id,
+        sender: message.sender_id,
+        senderName: message.sender_name,
+        text: message.text,
+        timestamp: message.timestamp,
+      })),
+    };
+
+    // 6. Send response
+    return res.status(200).json({
+      success: true,
+      meeting: formattedMeeting,
+    });
+
+  } catch (error) {
+    console.error("Error fetching session details:", error);
+
+    return res.status(500).json({
+      success: false,
+      error: "Internal server error",
+      message: error.message,
+    });
+  }
+};
+
 // get plan & meeting statistics for user dashboard
 export const getMeetingStats = async (req, res) => {};
