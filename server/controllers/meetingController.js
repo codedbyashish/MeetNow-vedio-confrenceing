@@ -375,7 +375,6 @@ export const getUserSessionDetails = async (req, res) => {
       success: true,
       meeting: formattedMeeting,
     });
-
   } catch (error) {
     console.error("Error fetching session details:", error);
 
@@ -388,4 +387,32 @@ export const getUserSessionDetails = async (req, res) => {
 };
 
 // get plan & meeting statistics for user dashboard
-export const getMeetingStats = async (req, res) => {};
+export const getMeetingStats = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const users=await sql`
+    SELECT plan FROM users WHERE id =${userId}`
+    const plan =users[0]?.plan||"free"
+    const monthlyCountResult= await sql`
+    SELECT COUNT(*) as count
+    FROM meetings WHERE host_id =${userId}
+    AND created_at >= date_trunc('month',NOW())
+    `
+    const monthlyCount=parseInt(monthlyCountResult[0]?.count || "0",10);
+    const monthlyLimit=plan==="premium"?null :30;
+     res.json({
+      plan,
+      monthlyCount,
+      monthlyLimit,
+      maxParticipants:plan==="premium"?100:10
+     })
+     
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      error: "Internal server error",
+      message: error.message,
+    });
+  }
+};
