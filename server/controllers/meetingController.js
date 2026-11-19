@@ -1,4 +1,4 @@
-import { sql } from "../config/db";
+import { sql } from "../config/db.js";
 
 // Generate a unique meeting ID
 const generateMeetingId = () => {
