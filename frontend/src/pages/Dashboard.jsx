@@ -1,19 +1,20 @@
 import React, { useEffect, useState } from "react";
 import { Keyboard, PlusIcon, ShieldIcon, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { dummyStats, dummyUser } from "../assets/asset";
-import {toast} from "react-hot-toast"
-import { useUser } from "@clerk/clerk-react";
+import { toast } from "react-hot-toast";
+import { useAuth, useUser } from "@clerk/clerk-react";
+import api from "../config/api.js";
 
 function Dashboard() {
-  const {user} = useUser();
+  const { user } = useUser();
   const userName = user.fullName;
   const userEmail = user.primaryEmailAddress.emailAddress;
+  const { isLoaded, isSignedIn, getToken } = useAuth();
   const navigate = useNavigate();
   const [isCreating, setIsCreating] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [joinId, setJoinId] = useState("");
-  const stats = dummyStats;
+  const [stats, setstats] = useState(null);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -22,33 +23,66 @@ function Dashboard() {
     return () => clearInterval(timer);
   }, []);
 
-  const handleCreateMeeting = () => {
-  setIsCreating(true);
+  useEffect(() => {
+    const fetchstats = async () => {
+      if (!isLoaded || !isSignedIn) return;
 
-  const chars =
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+      try {
+        const token = await getToken();
+        const { data } = await api.get("/api/meetings/stats", {
+          headers: {
+            Authorization: `
+            Bearer ${token}`,
+          },
+        });
+        setstats(data);
+      } catch (error) {
+        toast.error(error.response?.data?.error || error.message);
+      }
+    };
+    fetchstats();
+  }, [isLoaded, isSignedIn, getToken]);
 
-  const seg = () =>
-    Array.from({ length: 3 }, () =>
-      chars.charAt(Math.floor(Math.random() * chars.length))
-    ).join("");
+  const handleCreateMeeting = async () => {
+    if (!isLoaded || isSignedIn) return;
 
-  const newMeetingId = `${seg()}-${seg()}-${seg()}`;
+    setIsCreating(true);
+    try {
+      const token = await getToken();
+      const res = await api.post(
+        "/api/meetings",
+        { title: `${userName}'s Meetings` },
+        { headers: { Authorization: `Bearer${token}` } },
+      );
 
-  setTimeout(() => {
-    setIsCreating(false);
-    toast.success("Meeting created successfully!");
-    navigate(`/meeting/${newMeetingId}`);
-  }, 4000);
-};
-  const handleJoinMeeting = (e) => {
+      const meetingId = res.data.meeting.meetingId;
+      toast.success("Meeting created!");
+      navigate(`/meeting/${meetingId}`);
+    } catch (error) {
+      toast.error(error.response?.data?.error || error.message);
+    } finally {
+      setIsCreating(false);
+    }
+  };
+  const handleJoinMeeting = async(e) => {
     e.preventDefault();
-    const cleanId=joinId.trim();
-    if(!cleanId){
-      toast.error("Please Enter the valid Meeting ID")
+    const cleanId = joinId.trim();
+    if (!cleanId) {
+      toast.error("Please Enter the valid Meeting ID");
       return;
     }
-   navigate(`/meeting/${cleanId}`)
+    try {
+      const token= await getToken();
+      await api.get(`/api/meetings${cleanId}`,{
+        headers:{
+          Authorization:`Bearer ${token}`
+        }
+      })
+      navigate(`/meeting/${cleanId}`)
+
+    } catch (error) {
+      toast.error("Meeting not found.check the id and try again")
+    }
   };
 
   return (
@@ -118,7 +152,6 @@ function Dashboard() {
           </div>
         </div>
 
-        
         {/* right cols */}
         <div className="lg:col-span-5">
           <div className="relative flex w-full flex-col overflow-hidden rounded-3xl border border-white/60 bg-gradient-to-br from-white/80 via-sky-100/60 to-blue-300/70 p-6 shadow-[0_10px_40px_rgba(59,130,246,0.18)] backdrop-blur-xl">
@@ -126,12 +159,10 @@ function Dashboard() {
             <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-blue-300/30 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-12 -left-10 h-40 w-40 rounded-full bg-sky-200/40 blur-3xl" />
 
-          
             <p className="z-10 text-sm font-medium text-slate-800">
               Hi, {userName}
             </p>
 
-          
             <div className="z-10 flex flex-col items-center py-6">
               <h2 className="text-5xl font-light tracking-wide text-slate-900 md:text-6xl">
                 {currentTime.toLocaleTimeString("en-US", {
@@ -150,7 +181,6 @@ function Dashboard() {
               </p>
             </div>
 
-            
             <div className="z-10 flex items-center gap-3 text-xs">
               <p className="text-slate-600">
                 Logged in as:{" "}
