@@ -1,15 +1,21 @@
 import { ArrowLeftIcon } from "lucide-react";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { dummySessions } from "../assets/asset";
 import EmptySession from "../components/Sessions/EmptySession";
 import SessionCard from "../components/Sessions/SessionCard";
 import SessionDeatilModal from "../components/Sessions/SessionDeatilModal";
+import { useAuth } from "@clerk/clerk-react";
 
 function Session() {
   const [sessions] = useState(dummySessions);
   const [selectedSession, setSelectedSession] = useState(null);
   const navigate = useNavigate();
+  const [loading,setLoading]=useState(true)
+  const {isLoaded,isSignedIn,getToken}=useAuth()
+  useEffect(()=>{},[
+    
+  ])
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 p-6 md:p-12">
