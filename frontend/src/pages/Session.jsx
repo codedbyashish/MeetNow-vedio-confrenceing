@@ -1,44 +1,45 @@
 import { ArrowLeftIcon } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { dummySessions } from "../assets/asset";
 import EmptySession from "../components/Sessions/EmptySession";
 import SessionCard from "../components/Sessions/SessionCard";
 import SessionDeatilModal from "../components/Sessions/SessionDeatilModal";
-import { APIKeys, useAuth } from "@clerk/clerk-react";
-import api from "../config/api.js"
-import {toast}from "react-hot-toast" 
+import { useAuth } from "@clerk/clerk-react";
+import api from "../config/api.js";
+import { toast } from "react-hot-toast";
 
 function Session() {
-  const [sessions,setSession] = useState([]);
+  const [sessions, setSession] = useState([]);
   const [selectedSession, setSelectedSession] = useState(null);
+  const [loading, setLoading] = useState(true);
+
   const navigate = useNavigate();
-  const [loading,setLoading]=useState(true)
-  const {isLoaded,isSignedIn,getToken}=useAuth()
-  useEffect(()=>{
-    const  fetchSession=async (params) => {
-      if(!isLoaded || isSignedIn)return;
+  const { isLoaded, isSignedIn, getToken } = useAuth();
+
+  useEffect(() => {
+    const fetchSession = async () => {
+      if (!isLoaded || !isSignedIn) return;
 
       try {
-        const token=await getToken();
-        if(!token) return;
-        const res=await api("/api/meetings/sessions",{
-          headers:{Authorization:`Bearer${token}`,}
-        })
-        setSession(res.data.meetings ||[])
+        const token = await getToken();
+        if (!token) return;
 
+        const res = await api("/api/meetings/sessions", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
+        setSession(res.data.meetings || []);
       } catch (_error) {
-          toast.error("failed to load meeting sessions ")
-      }finally{
-        setLoading(false)
+        toast.error("Failed to load meeting sessions");
+      } finally {
+        setLoading(false);
       }
+    };
 
-    }
     fetchSession();
-  },[isLoaded,isSignedIn,getToken])
-
-  
+  }, [isLoaded, isSignedIn, getToken]);
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 p-6 md:p-12">
