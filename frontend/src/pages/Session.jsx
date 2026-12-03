@@ -7,6 +7,7 @@ import SessionDeatilModal from "../components/Sessions/SessionDeatilModal";
 import { useAuth } from "@clerk/clerk-react";
 import api from "../config/api.js";
 import { toast } from "react-hot-toast";
+import Loader from "../components/Loader.jsx";
 
 function Session() {
   const [sessions, setSession] = useState([]);
@@ -40,6 +41,20 @@ function Session() {
 
     fetchSession();
   }, [isLoaded, isSignedIn, getToken]);
+  const openSessionDeatails=async (sessionId)=>{
+   try {
+    const token  =await getToken();
+    const res =await api.get(`/api/meetings/sessions/${sessionId}`,{
+      headers:{Authorization :`Bearer${token},`}
+      })
+     setSelectedSession(res.data.meeting )
+   } catch (_error) {
+    toast.error("Could not fetch the session Details ")
+   }
+  }
+  if(loading){
+    return <Loader text="Loading meeting history... "/>
+  }
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 p-6 md:p-12">
