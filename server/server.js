@@ -15,10 +15,12 @@ configDotenv();
 
 const app = express();
 const server = http.createServer(app);
-app.use(clerkMiddleware());
+
 
 // Allowed frontend origins
-const allowedOrigins = process.env.ORIGINS?.split(",") || [];
+const allowedOrigins = (
+  process.env.ORIGINS || "http://localhost:5173"
+).split(",").map(origin => origin.trim());
 
 app.use(
   cors({
@@ -26,7 +28,7 @@ app.use(
     credentials: true,
   }),
 );
-
+app.use(clerkMiddleware());
 app.use(cookieParser());
 app.use(
   "/api/clerk",
@@ -52,7 +54,7 @@ app.use((err, req, res, next) => {
   console.error(`Error: ${err.message}`);
   res.status(500).json({ message: "Internal Server Error" });
 });
-const port = process.env.PORT || 3000;
+const port = process.env.PORT || 8000;
 
 // Initialize database before starting server
 const startServer = async () => {

@@ -13,8 +13,38 @@ function MeetingRoom() {
   const { meetingId } = useParams();
   const naviagte = useNavigate();
   const userdata = dummyUser;
+  const [meeting, setMeeting] = useState(null);
+  const [loadingMeeting, setLoadingMeeting] = useState(true);
 
   const [isParticipantsOpen, setIsParticipantsOpen] = useState(false);
+  // fecth meeting details to verify validity  before enable webrtc and chat features
+  useEffect(() => {
+    const fetchMeeting = async () => {
+      try {
+        const token = await getToken();
+        const res= await api.get(`/api/meetings/${meetingId}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          }
+        });
+        if (res.data.meeting.status === "ended") {
+          toast.error("Meeting has ended");
+          naviagte("/dashboard");
+          return;
+        }
+        setMeeting(res.data.meeting);
+      } catch (error) {
+       const errorMessage = error.response?.data?.message || "Failed to fetch meeting details";
+        toast.error(errorMessage);
+        naviagte("/dashboard");
+      }finally {
+        setLoadingMeeting(false);
+      }
+    }
+    fetchMeeting();
+
+  }, [meetingId]);
+
   const handleMeetingEnded = useCallback(() => {
     naviagte("/dashboard");
   }, [naviagte]);
