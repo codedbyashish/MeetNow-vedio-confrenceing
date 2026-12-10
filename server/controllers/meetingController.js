@@ -130,7 +130,7 @@ export const createMeeting = async (req, res) => {
 // Get meeting by ID
 export const getMeeting = async (req, res) => {
   try {
-    const { meetingid } = req.params;
+    const { meetingId } = req.params;
 
     const meetings = await sql`
       SELECT
@@ -140,7 +140,7 @@ export const getMeeting = async (req, res) => {
         u.email AS host_email
       FROM meetings m
       JOIN users u ON m.host_id = u.id
-      WHERE m.meeting_id = ${meetingid}
+      WHERE m.meeting_id = ${meetingId}
     `;
 
     if (meetings.length === 0) {

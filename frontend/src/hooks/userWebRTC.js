@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { dummyRemoteParticipants } from "../assets/asset";
+
 import toast from "react-hot-toast";
 
 const useWebRTC = (_roomId, _user, onMeetingEnded = null) => {
   const [videoStream, setVideoStream] = useState(null);
-  const [remoteUsers] = useState(dummyRemoteParticipants);
+  const [remoteUsers] = useState([]);
   const [audioEnabled, setAudioEnabled] = useState(true);
   const [videoEnabled, setVideoEnabled] = useState(true);
 

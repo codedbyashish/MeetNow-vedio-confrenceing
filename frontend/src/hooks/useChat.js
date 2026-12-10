@@ -1,8 +1,8 @@
 import { useCallback, useState } from "react";
-import { dummyInitialChatMessages } from "../assets/asset";
+
 
 export const useChat = (_roomId, user) => {
-  const [message, setMessages] = useState(dummyInitialChatMessages);
+  const [message, setMessages] = useState([]);
   const [unreadCount, setreadCount] = useState(0);
   const [isChatOpen, setIsChatOpen] = useState(false);
 

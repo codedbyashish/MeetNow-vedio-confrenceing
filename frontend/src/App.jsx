@@ -25,7 +25,7 @@ function App() {
             <Route path="/pricing" element={<Pricing />} />
             <Route path="/session" element={<Session />} />
           </Route>
-          <Route path="/meeting/:id" element={<MeetingRoom />} />
+          <Route path="/meeting/:meetingId" element={<MeetingRoom />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
