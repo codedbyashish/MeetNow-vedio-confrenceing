@@ -96,6 +96,9 @@ export function setupSocket(io) {
               )
             `;
           }
+          // Send existing participants to the newly joined user
+          socket.emit("existing-participants", participants);
+
           // Notify existing participants about the new participant
           socket.to(roomId).emit("user-joined", currentUser);
         } catch (error) {
@@ -158,50 +161,64 @@ export function setupSocket(io) {
         .emit("user-toggled-video", { socketId: socket.id, videoEnabled });
     });
 
-    //chat message event _> preist to database and broadcast to all participants
+    //chat message event -> persist to database and broadcast to all participants
     socket.on("chat-message", async ({ roomId, message }) => {
-        try {
-         const meeting = await sql`
-            SELECT id,status FROM meetings
-            WHERE meeting_id = ${roomId}`
-            if(meeting.length >0 && meeting[0].status !== "ended"){
-                const meetingId = meeting[0].id;
-                const senderId = currentUser?.userId || null;
-                await sql`
-                    INSERT INTO meeting_messages (meeting_id, sender_id, sender_name, text)
-                    VALUES (${meetingId}, ${senderId}::text, ${currentUser.userName}, ${message})
-                `;
-                io.in(roomId).emit("receive-chat-message", {
-                  
-                    ...message,
-                    senderSocketId: socket.id,
-                });
+      try {
+        const meeting = await sql`
+          SELECT id, status FROM meetings
+          WHERE meeting_id = ${roomId}
+        `;
+        if (meeting.length > 0 && meeting[0].status !== "ended") {
+          const meetingId = meeting[0].id;
+          const messageText =
+            typeof message === "string" ? message : message?.text || "";
+          if (!messageText.trim()) return;
 
+          const senderId =
+            currentUser?.userId ||
+            (typeof message === "object" ? message?.senderId : null) ||
+            null;
+          const senderName =
+            currentUser?.userName ||
+            (typeof message === "object" ? message?.senderName : null) ||
+            "Anonymous";
 
-            }
-          ;
-            
-        } catch (error) {
-            console.error("error saving chat message to db:", error);
+          const [savedMessage] = await sql`
+            INSERT INTO meeting_messages (meeting_id, sender_id, sender_name, text)
+            VALUES (${meetingId}, ${senderId}::text, ${senderName}, ${messageText.trim()})
+            RETURNING id, sender_id, sender_name, text, timestamp
+          `;
+
+          io.in(roomId).emit("receive-chat-message", {
+            id: savedMessage.id,
+            senderId: savedMessage.sender_id,
+            senderName: savedMessage.sender_name,
+            text: savedMessage.text,
+            timestamp: savedMessage.timestamp,
+            senderSocketId: socket.id,
+          });
         }
+      } catch (error) {
+        console.error("error saving chat message to db:", error);
+      }
     });
     //host explicitly ends the meeting
     socket.on("end-meeting", async ({ roomId }) => {
-        try{
-            await sql`
-                UPDATE meetings
-                SET status = 'ended', ended_at = NOW()
-                WHERE meeting_id = ${roomId}
-            `;
-            io.on(roomId).emit("meeting-ended", {
-                message: "Meeting has been ended by the host",
-            });
-           
-             room.delete(roomId);
-        } catch (error) {
-            console.error("Error ending meeting:", error);
-        }
-    })
+      try {
+        await sql`
+          UPDATE meetings
+          SET status = 'ended', ended_at = NOW()
+          WHERE meeting_id = ${roomId}
+        `;
+        io.in(roomId).emit("meeting-ended", {
+          message: "Meeting has been ended by the host",
+        });
+
+        room.delete(roomId);
+      } catch (error) {
+        console.error("Error ending meeting:", error);
+      }
+    });
 
     // handle disconnect (reloding window)
     socket.on("disconnect", async ({ }) => {

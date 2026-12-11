@@ -7,7 +7,7 @@ const ControlBar = ({
   videoEnabled,
   onToggleAudio,
   onToggleVideo,
-  audiEnabled,
+  audioEnabled,
   onToggleChat,
   onToggleParticipants,
   isChatOpen,
@@ -50,13 +50,13 @@ const ControlBar = ({
         <button
           onClick={onToggleAudio}
           className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 active:scale-95 ${
-            audiEnabled
+            audioEnabled
               ? "bg-gray-100 text-gray-700 hover:bg-gray-200"
               : "bg-rose-50 text-rose-500 ring-1 ring-rose-200 hover:bg-rose-100"
           }`}
-          title={audiEnabled ? "Mute Microphone" : "UnMute Microphone"}
+          title={audioEnabled ? "Mute Microphone" : "UnMute Microphone"}
         >
-          {audiEnabled ? <MicIcon className="h-5 w-5" /> : <MicOffIcon className="h-5 w-5" />}
+          {audioEnabled ? <MicIcon className="h-5 w-5" /> : <MicOffIcon className="h-5 w-5" />}
         </button>
 
         {/* video toggle */}

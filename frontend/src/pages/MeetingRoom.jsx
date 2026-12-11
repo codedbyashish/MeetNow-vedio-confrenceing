@@ -149,6 +149,7 @@ function Room({ meetingId, meeting, userData }) {
         <VideoGrid
           videoStream={videoStream}
           remoteUsers={remoteUsers}
+          localUser={userData}
           audioEnabled={audioEnabled}
           videoEnabled={videoEnabled}
           toggleVideo={toggleVideo}
@@ -176,7 +177,6 @@ function Room({ meetingId, meeting, userData }) {
       <ControlBar
         roomId={meetingId}
         audioEnabled={audioEnabled}
-        audiEnabled={audioEnabled} // remove whichever ControlBar doesn't use
         videoEnabled={videoEnabled}
         onToggleAudio={toggleAudio}
         onToggleVideo={toggleVideo}

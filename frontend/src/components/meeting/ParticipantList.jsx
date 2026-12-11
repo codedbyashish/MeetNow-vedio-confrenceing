@@ -17,7 +17,7 @@ const ParticipantList = ({
       userId: localUser?.id,
       userName: `${localUser?.name || "You"} (YOU)`,
       audioEnabled: localAudio,
-      vedioEnabled: localVideo,
+      videoEnabled: localVideo,
       isLocal: true,
     },
     ...remoteUsers,
@@ -45,7 +45,7 @@ const ParticipantList = ({
             const isHost = meetingHostId && p.userId === meetingHostId;
             return (
               <div
-                key={p.socket?.id || p.socket || p.userId}
+                key={p.socketId || p.socket?.id || p.socket || p.userId}
                 className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-3 shadow-sm"
               >
                 {/* avatar */}
@@ -73,8 +73,8 @@ const ParticipantList = ({
                   ) : (
                     <MicOffIcon className="h-5 w-5 text-gray-400" />
                   )}
-                  {p.vedioEnabled ? (
-                    <VideoIcon className="h-5 w-5 text-rose-500" />
+                  {p.videoEnabled ? (
+                    <VideoIcon className="h-5 w-5 text-gray-600" />
                   ) : (
                     <VideoOffIcon className="h-5 w-5 text-rose-500" />
                   )}
