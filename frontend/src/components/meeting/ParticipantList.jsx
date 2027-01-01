@@ -71,12 +71,12 @@ const ParticipantList = ({
                   {p.audioEnabled ? (
                     <MicIcon className="h-5 w-5 text-gray-600" />
                   ) : (
-                    <MicOffIcon className="h-5 w-5 text-gray-400" />
+                    <MicOffIcon className="h-5 w-5 text-red-600" />
                   )}
                   {p.videoEnabled ? (
                     <VideoIcon className="h-5 w-5 text-gray-600" />
                   ) : (
-                    <VideoOffIcon className="h-5 w-5 text-rose-500" />
+                    <VideoOffIcon className="h-5 w-5 text-red-600" />
                   )}
                 </div>
               </div>

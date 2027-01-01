@@ -52,7 +52,7 @@ const ControlBar = ({
           className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 active:scale-95 ${
             audioEnabled
               ? "bg-gray-100 text-gray-700 hover:bg-gray-200"
-              : "bg-rose-50 text-rose-500 ring-1 ring-rose-200 hover:bg-rose-100"
+              : "bg-red-50 text-red-600 ring-1 ring-red-200 hover:bg-red-100"
           }`}
           title={audioEnabled ? "Mute Microphone" : "UnMute Microphone"}
         >
@@ -65,7 +65,7 @@ const ControlBar = ({
           className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 active:scale-95 ${
             videoEnabled
               ? "bg-gray-100 text-gray-700 hover:bg-gray-200"
-              : "bg-rose-50 text-rose-500 ring-1 ring-rose-200 hover:bg-rose-100"
+              : "bg-red-50 text-red-600 ring-1 ring-red-200 hover:bg-red-100"
           }`}
           title={videoEnabled ? "Turn off Camera" : "Turn on Camera"}
         >
@@ -84,7 +84,7 @@ const ControlBar = ({
         >
           <MessageSquare className="h-5 w-5" />
           {unreadCount > 0 && !isChatOpen && (
-            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[11px] font-semibold text-white ring-2 ring-white">
+            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-semibold text-white ring-2 ring-white">
               {unreadCount}
             </span>
           )}
@@ -111,7 +111,7 @@ const ControlBar = ({
           <button
             onClick={onEndMeeting}
             title="End Meeting"
-            className="flex h-11 cursor-pointer items-center gap-2 rounded-full bg-rose-500 px-4 text-sm font-semibold text-white shadow-sm shadow-rose-500/30 transition-all hover:bg-rose-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/50 active:scale-95"
+            className="flex h-11 cursor-pointer items-center gap-2 rounded-full bg-red-600 px-4 text-sm font-semibold text-white shadow-sm shadow-red-600/25 transition-all hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/50 active:scale-95"
           >
             <PhoneOffIcon className="h-5 w-5" />
             <span className="hidden sm:inline">End Meeting</span>
@@ -120,7 +120,7 @@ const ControlBar = ({
           <button
             onClick={onLeave}
             title="Leave Meeting"
-            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-rose-500 text-white shadow-sm shadow-rose-500/30 transition-all hover:bg-rose-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/50 active:scale-95"
+            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-red-600 text-white shadow-sm shadow-red-600/25 transition-all hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/50 active:scale-95"
           >
             <PhoneOffIcon className="h-5 w-5" />
           </button>

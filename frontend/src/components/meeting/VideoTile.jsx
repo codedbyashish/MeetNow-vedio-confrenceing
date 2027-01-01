@@ -42,7 +42,7 @@ const VedioTile = ({
             {name ? name.charAt(0) : <UserIcon className="h-8 w-8" />}
           </div>
           <span className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-slate-300 backdrop-blur-sm">
-            <VideoOffIcon className="h-3.5 w-3.5 text-rose-400" />
+            <VideoOffIcon className="h-3.5 w-3.5 text-red-400" />
             Camera Off
           </span>
         </div>
@@ -62,7 +62,7 @@ const VedioTile = ({
             {isLocal ? " (You)" : ""}
           </span>
           {!audioEnabled && (
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-rose-500">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-600 text-white">
               <MicOffIcon className="h-3 w-3" />
             </span>
           )}
